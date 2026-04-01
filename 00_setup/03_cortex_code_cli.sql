@@ -1,0 +1,92 @@
+-- =============================================================================
+-- SNOWFLAKE POC: Cortex Code CLI Setup
+-- =============================================================================
+-- TIME ESTIMATE: ~10 minutes
+-- ROLE REQUIRED: ACCOUNTADMIN (for cross-region inference setup)
+-- DOC: https://docs.snowflake.com/en/user-guide/cortex-code/cortex-code-cli
+-- =============================================================================
+
+-- =============================================================================
+-- STEP 1: Prerequisites
+-- =============================================================================
+-- Before installing Cortex Code CLI, ensure:
+--   - You have a Snowflake account with the SNOWFLAKE.CORTEX_USER database role
+--   - Snowflake CLI (snow) is installed: https://docs.snowflake.com/en/developer-guide/snowflake-cli/index
+--   - Network access to your Snowflake server
+--   - Supported platform: macOS (Apple Silicon / Intel), Linux (x64/ARM), Windows (WSL or native)
+
+-- =============================================================================
+-- STEP 2: Install Cortex Code CLI
+-- =============================================================================
+-- Linux / macOS / WSL:
+--   curl -LsS https://ai.snowflake.com/static/cc-scripts/install.sh | sh
+--
+-- Windows (PowerShell):
+--   irm https://ai.snowflake.com/static/cc-scripts/install.ps1 | iex
+--
+-- The executable installs to ~/.local/bin (Linux/macOS) or %LOCALAPPDATA%\cortex (Windows).
+
+-- =============================================================================
+-- STEP 3: Connect to Snowflake
+-- =============================================================================
+-- Run "cortex" in your terminal. A setup wizard guides you through:
+--   1. Choose an existing connection from ~/.snowflake/connections.toml
+--      (shared with Snowflake CLI), or create a new one.
+--   2. Enter your Snowflake account details if creating a new connection.
+--
+-- To use a specific connection later:
+--   cortex --connection <connection_name>
+
+-- =============================================================================
+-- STEP 4: Enable Cross-Region Inference (if needed)
+-- =============================================================================
+-- Cortex Code requires access to at least one supported model.
+-- If the model is not available in your region, enable cross-region inference.
+-- >>> USER INPUT REQUIRED: Choose the appropriate region setting.
+
+-- Recommended settings:
+--   AWS_US   - Best experience with Claude Opus 4.x models
+--   AWS_EU   - Access Claude models from the EU
+--   ANY_REGION - Access all available models (best-effort global routing)
+
+-- ALTER ACCOUNT SET CORTEX_ENABLED_CROSS_REGION = 'AWS_EU';   -- <<< CHANGE: pick your region
+
+-- =============================================================================
+-- STEP 5: Verify Setup
+-- =============================================================================
+-- Start Cortex Code:
+--   cortex
+--
+-- Try your first request:
+--   What databases do I have access to?
+--
+-- Useful commands inside the REPL:
+--   /help       - Show help
+--   /status     - Session status
+--   /model auto - Use best available model
+--   /plan       - Enable plan mode (review actions before execution)
+--   Shift+Tab   - Cycle between confirm / plan / bypass modes
+
+-- =============================================================================
+-- Quick Reference
+-- =============================================================================
+-- | Shortcut   | Action                                  |
+-- |------------|-----------------------------------------|
+-- | Enter      | Submit message                          |
+-- | Ctrl+J     | Insert newline                          |
+-- | Ctrl+C     | Cancel / Exit                           |
+-- | Shift+Tab  | Cycle modes (confirm/plan/bypass)       |
+-- | @          | File completion (include file context)   |
+-- | #          | Snowflake table reference (auto schema)  |
+-- | !          | Run bash command                         |
+-- | /          | Slash commands                           |
+-- | /sql       | Execute SQL directly                    |
+-- | /compact   | Summarize and compact context            |
+-- | /fork      | Fork conversation                       |
+-- | /rewind    | Rewind to previous state                 |
+--
+-- Example requests:
+--   Write a query for top 10 customers by revenue
+--   Build a Streamlit dashboard on SNOWFLAKE_POC.POC_TESTS tables
+--   Explain why this query is slow and optimize it
+--   Use the @models/revenue.yaml semantic model to answer "What was revenue last month?"
